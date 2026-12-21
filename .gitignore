@@ -1,0 +1,90 @@
+# ==============================================================================
+# Fincent — Root .gitignore (secrets, local configs, build artifacts, IDE)
+# ==============================================================================
+
+# Secrets & Environment Variables
+.env
+.env.*
+!.env.example
+*.env
+secrets.*
+credentials.*
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
+
+# Signing Keys & Certificates (Android / iOS)
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.mobileprovision
+key.properties
+**/android/key.properties
+
+# Local Machine Paths & Config
+local.properties
+**/android/local.properties
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/macos/Flutter/ephemeral/
+**/linux/flutter/ephemeral/
+**/windows/flutter/ephemeral/
+
+# Local SQLite Databases & Exports
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.csv
+
+# Flutter / Dart / Pub Artifacts
+.dart_tool/
+**/.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+**/build/
+coverage/
+**/coverage/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+app.*.symbols
+app.*.map.json
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/.gradle/
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+
+# IDE & Editor Files
+.idea/
+**/.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+# OS Junk & Temp
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.class
+*.pyc
+
+# Agent Scratch / Local Workspaces
+.superpowers/
+graphify-out/
