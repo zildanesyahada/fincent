@@ -89,6 +89,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     const SizedBox(height: 16),
                     TransactionsListView(
                       transactions: _provider.transactions,
+                      hasActiveFilters: _provider.hasActiveFilters,
+                      hasAnyTransactions: _provider.hasAnyTransactions,
+                      onResetFilters: _provider.resetFilters,
                       onTapTransaction: (tx) => showTransactionDetailSheet(
                         context,
                         transaction: tx,

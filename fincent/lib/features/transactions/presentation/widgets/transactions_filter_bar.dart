@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_icon_mapper.dart';
-import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/app_dropdown_menu.dart';
 import '../providers/transaction_provider.dart';
@@ -22,12 +21,12 @@ class TransactionsFilterBar extends StatelessWidget {
     final typeLabel = provider.typeFilter == null
         ? 'Type'
         : '${provider.typeFilter![0].toUpperCase()}${provider.typeFilter!.substring(1)}';
-    final now = provider.selectedMonth;
+    final selected = provider.selectedMonth;
     final monthOptions = [
-      for (var i = -5; i <= 2; i++)
+      for (var month = 1; month <= 12; month++)
         AppDropdownOption<DateTime>(
-          value: DateTime(now.year, now.month + i),
-          label: DateFormatter.formatMonthYear(DateTime(now.year, now.month + i)),
+          value: DateTime(selected.year, month),
+          label: DateFormatter.formatMonthYear(DateTime(selected.year, month)),
           icon: Icons.calendar_today_outlined,
           iconColor: AppColors.primary,
         ),
@@ -36,6 +35,7 @@ class TransactionsFilterBar extends StatelessWidget {
     return Column(
       children: [
         TextField(
+          key: ValueKey('tx_search_${provider.resetTick}'),
           onChanged: provider.setSearchQuery,
           style: GoogleFonts.poppins(fontSize: 13),
           decoration: InputDecoration(
@@ -56,10 +56,10 @@ class TransactionsFilterBar extends StatelessWidget {
             children: [
               AppDropdownMenu<DateTime>(
                 options: monthOptions,
-                selectedValue: DateTime(now.year, now.month),
+                selectedValue: DateTime(selected.year, selected.month),
                 onSelected: provider.setMonth,
                 menuWidth: 200,
-                child: FilterChipButton(label: DateFormatter.formatMonthYear(now), highlighted: true),
+                child: FilterChipButton(label: DateFormatter.formatMonthYear(selected), highlighted: true),
               ),
               const SizedBox(width: 8),
               AppDropdownMenu<String>(
@@ -83,14 +83,13 @@ class TransactionsFilterBar extends StatelessWidget {
                       value: w.id ?? -1,
                       label: w.name,
                       subtitle: w.type,
-                      trailingText: CurrencyFormatter.formatIdr(w.balance),
                       icon: AppIconMapper.walletIcon(w.iconName),
                       iconColor: AppIconMapper.parseColor(w.colorHex),
                     ),
                 ],
                 selectedValue: provider.walletIdFilter ?? -1,
                 onSelected: (id) => provider.setWalletFilter(id == -1 ? null : id),
-                menuWidth: 265,
+                menuWidth: 225,
                 child: FilterChipButton(label: activeWallet?.name ?? 'Wallet', highlighted: provider.walletIdFilter != null),
               ),
               const SizedBox(width: 8),

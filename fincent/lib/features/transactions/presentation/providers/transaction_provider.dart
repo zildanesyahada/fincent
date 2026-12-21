@@ -27,7 +27,9 @@ class TransactionProvider extends ChangeNotifier {
   int? _walletIdFilter;
   int? _categoryIdFilter;
   String _searchQuery = '';
+  bool _hasAnyTransactions = false;
   bool _isLoading = false;
+  int _resetTick = 0;
 
   List<TransactionModel> _transactions = const [];
   List<WalletModel> _wallets = const [];
@@ -40,7 +42,20 @@ class TransactionProvider extends ChangeNotifier {
   int? get walletIdFilter => _walletIdFilter;
   int? get categoryIdFilter => _categoryIdFilter;
   String get searchQuery => _searchQuery;
+  bool get hasAnyTransactions => _hasAnyTransactions;
   bool get isLoading => _isLoading;
+  int get resetTick => _resetTick;
+
+  bool get hasActiveFilters {
+    final now = DateTime.now();
+    final isDifferentMonth =
+        _selectedMonth.year != now.year || _selectedMonth.month != now.month;
+    return _typeFilter != null ||
+        _walletIdFilter != null ||
+        _categoryIdFilter != null ||
+        _searchQuery.trim().isNotEmpty ||
+        isDifferentMonth;
+  }
 
   List<TransactionModel> get transactions => _transactions;
   List<WalletModel> get wallets => _wallets;
@@ -74,10 +89,12 @@ class TransactionProvider extends ChangeNotifier {
           categoryId: _categoryIdFilter,
           search: _searchQuery,
         ),
+        _repository.hasAnyTransactions(),
       ]);
       _wallets = results[0] as List<WalletModel>;
       _categories = results[1] as List<CategoryModel>;
       _transactions = results[2] as List<TransactionModel>;
+      _hasAnyTransactions = results[3] as bool;
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -96,10 +113,7 @@ class TransactionProvider extends ChangeNotifier {
   }
 
   Future<void> changeMonth(int delta) async {
-    _selectedMonth = DateTime(
-      _selectedMonth.year,
-      _selectedMonth.month + delta,
-    );
+    _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month + delta);
     _selectedDay = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
     await loadAll();
   }
@@ -110,23 +124,37 @@ class TransactionProvider extends ChangeNotifier {
     await loadAll();
   }
 
-  Future<void> setTypeFilter(String? type) async {
+  Future<void> setTypeFilter(String? type) async { _typeFilter = type; await loadAll(); }
+  Future<void> setWalletFilter(int? walletId) async { _walletIdFilter = walletId; await loadAll(); }
+  Future<void> setCategoryFilter(int? categoryId) async { _categoryIdFilter = categoryId; await loadAll(); }
+  Future<void> setSearchQuery(String query) async { _searchQuery = query; await loadAll(); }
+
+  Future<void> applyFilters({
+    required DateTime month,
+    String? type,
+    int? walletId,
+    int? categoryId,
+  }) async {
+    _selectedMonth = DateTime(month.year, month.month);
+    _selectedDay = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
     _typeFilter = type;
-    await loadAll();
-  }
-
-  Future<void> setWalletFilter(int? walletId) async {
     _walletIdFilter = walletId;
-    await loadAll();
-  }
-
-  Future<void> setCategoryFilter(int? categoryId) async {
     _categoryIdFilter = categoryId;
+    _searchQuery = '';
+    _viewMode = TransactionsViewMode.list;
+    _resetTick++;
     await loadAll();
   }
 
-  Future<void> setSearchQuery(String query) async {
-    _searchQuery = query;
+  Future<void> resetFilters() async {
+    final now = DateTime.now();
+    _selectedMonth = DateTime(now.year, now.month);
+    _selectedDay = now;
+    _typeFilter = null;
+    _walletIdFilter = null;
+    _categoryIdFilter = null;
+    _searchQuery = '';
+    _resetTick++;
     await loadAll();
   }
 
@@ -136,10 +164,7 @@ class TransactionProvider extends ChangeNotifier {
     onDataChanged?.call();
   }
 
-  Future<void> updateTransaction(
-    TransactionModel oldTx,
-    TransactionModel newTx,
-  ) async {
+  Future<void> updateTransaction(TransactionModel oldTx, TransactionModel newTx) async {
     await _repository.updateTransaction(oldTx, newTx);
     await loadAll();
     onDataChanged?.call();

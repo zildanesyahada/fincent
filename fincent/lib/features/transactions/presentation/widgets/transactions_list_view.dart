@@ -15,10 +15,16 @@ class TransactionsListView extends StatelessWidget {
     super.key,
     required this.transactions,
     required this.onTapTransaction,
+    this.hasActiveFilters = false,
+    this.hasAnyTransactions = false,
+    this.onResetFilters,
   });
 
   final List<TransactionModel> transactions;
   final ValueChanged<TransactionModel> onTapTransaction;
+  final bool hasActiveFilters;
+  final bool hasAnyTransactions;
+  final VoidCallback? onResetFilters;
 
   String _groupLabel(String isoDate) {
     final parsed = DateTime.tryParse(isoDate);
@@ -35,6 +41,15 @@ class TransactionsListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (transactions.isEmpty) {
+      if (hasActiveFilters || hasAnyTransactions) {
+        return EmptyStateView(
+          icon: Icons.filter_list_off_rounded,
+          title: 'No matching transactions',
+          message: 'Try adjusting your search or active filters.',
+          actionLabel: hasActiveFilters ? 'Reset filters' : null,
+          onAction: hasActiveFilters ? onResetFilters : null,
+        );
+      }
       return const EmptyStateView(
         icon: Icons.receipt_long_outlined,
         title: 'No transactions yet',
@@ -95,23 +110,11 @@ class _DateGroupSection extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                label,
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
+              Text(label, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               if (net != 0)
                 Text(
                   CurrencyFormatter.formatIdr(net, showSign: net > 0),
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: netColor,
-                    fontFeatures: AppTextStyles.tabularFigures,
-                  ),
+                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w700, color: netColor, fontFeatures: AppTextStyles.tabularFigures),
                 ),
             ],
           ),

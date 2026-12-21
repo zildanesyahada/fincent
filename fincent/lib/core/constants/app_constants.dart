@@ -7,7 +7,7 @@ class AppConstants {
 
   // Database configuration
   static const String databaseName = 'fincent.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   // Spacing scale (strict 4px / 8px multiples)
   static const double spaceXs = 4;

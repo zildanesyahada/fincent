@@ -71,6 +71,12 @@ class TransactionRepository {
     return rows.map(TransactionModel.fromMap).toList();
   }
 
+  Future<bool> hasAnyTransactions() async {
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery('SELECT 1 FROM transactions LIMIT 1;');
+    return rows.isNotEmpty;
+  }
+
   Future<int> insertTransaction(TransactionModel tx) async {
     final db = await _dbHelper.database;
     return db.transaction<int>((txn) async {

@@ -29,6 +29,7 @@ class DatabaseHelper {
       version: AppConstants.databaseVersion,
       onConfigure: _onConfigure,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -93,7 +94,29 @@ class DatabaseHelper {
       );
     ''');
 
+    await _createBudgetsTable(db);
     await _seedDefaultCategories(db);
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await _createBudgetsTable(db);
+    }
+  }
+
+  Future<void> _createBudgetsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS budgets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category_id INTEGER NOT NULL,
+        month INTEGER NOT NULL,
+        year INTEGER NOT NULL,
+        limit_amount INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE (category_id, month, year),
+        FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE CASCADE
+      );
+    ''');
   }
 
   Future<void> _seedDefaultCategories(Database db) async {

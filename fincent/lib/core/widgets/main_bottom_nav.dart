@@ -42,7 +42,7 @@ class MainBottomNav extends StatelessWidget {
             right: 0,
             height: _barHeight,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
               child: Row(
                 children: [
                   NavBarItem(
@@ -57,7 +57,7 @@ class MainBottomNav extends StatelessWidget {
                     selected: currentIndex == 1,
                     onTap: () => onTap(1),
                   ),
-                  const Expanded(child: SizedBox.shrink()),
+                  const SizedBox(width: 58),
                   NavBarItem(
                     icon: Icons.bar_chart_rounded,
                     label: 'Analytics',
