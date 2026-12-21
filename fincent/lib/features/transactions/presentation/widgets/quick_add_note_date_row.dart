@@ -9,15 +9,19 @@ class QuickAddNoteDateRow extends StatelessWidget {
   const QuickAddNoteDateRow({
     super.key,
     required this.noteController,
+    required this.noteFocusNode,
     required this.type,
     required this.selectedDate,
     required this.onPickDate,
+    this.onNoteSubmitted,
   });
 
   final TextEditingController noteController;
+  final FocusNode noteFocusNode;
   final String type;
   final DateTime selectedDate;
   final VoidCallback onPickDate;
+  final VoidCallback? onNoteSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +30,9 @@ class QuickAddNoteDateRow extends StatelessWidget {
         Expanded(
           child: TextField(
             controller: noteController,
+            focusNode: noteFocusNode,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => onNoteSubmitted?.call(),
             style: GoogleFonts.poppins(fontSize: 13),
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.edit_outlined, size: 16),

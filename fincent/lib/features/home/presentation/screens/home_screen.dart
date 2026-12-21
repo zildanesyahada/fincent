@@ -92,14 +92,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     onAction: widget.onSeeAllWallets,
                   ),
                   const SizedBox(height: 10),
-                  WalletsPreviewStrip(wallets: data.wallets, isMasked: masked),
+                  WalletsPreviewStrip(wallets: data.wallets, isMasked: false),
                   const SizedBox(height: AppConstants.sectionGap),
                   DashboardSectionHeader(
                     title: 'Savings Goals',
                     onAction: widget.onSeeAllGoals,
                   ),
                   const SizedBox(height: 10),
-                  GoalsPreviewCard(goal: data.topGoal, isMasked: masked),
+                  GoalsPreviewCard(goal: data.topGoal, isMasked: false),
                   const SizedBox(height: AppConstants.sectionGap),
                   DashboardSectionHeader(
                     title: 'Recent Transactions',
@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 10),
                   RecentTransactionsCard(
                     transactions: data.recentTransactions,
-                    isMasked: masked,
+                    isMasked: false,
                   ),
                 ],
               ),

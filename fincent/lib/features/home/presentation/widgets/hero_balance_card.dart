@@ -28,12 +28,11 @@ class HeroBalanceCard extends StatelessWidget {
     final balanceText = isMasked
         ? 'Rp ••••••••'
         : CurrencyFormatter.formatIdr(totalBalance);
-    final incomeText = isMasked
-        ? 'Rp ••••••'
-        : CurrencyFormatter.formatIdr(monthlyIncome, showSign: true);
-    final expenseText = isMasked
-        ? 'Rp ••••••'
-        : CurrencyFormatter.formatIdr(-monthlyExpense.abs());
+    final incomeText = CurrencyFormatter.formatIdr(
+      monthlyIncome,
+      showSign: true,
+    );
+    final expenseText = CurrencyFormatter.formatIdr(-monthlyExpense.abs());
 
     return Container(
       width: double.infinity,
